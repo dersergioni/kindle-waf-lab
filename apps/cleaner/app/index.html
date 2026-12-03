@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!--
+  The Cleaner page. data.js is the list scan.ash builds, app.js draws it and sends the commands.
+  The template's index.html in examples/app-template/app explains the parts they share.
+-->
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Cleaner</title>
+  <style>
+    body { margin: 16px; font-family: sans-serif; background: #fff; color: #000; }
+    h1 { font-size: 26px; margin: 0 0 8px 0; }
+    p { font-size: 18px; margin: 6px 0; }
+    li { list-style: none; padding: 14px 6px; border-bottom: 2px solid #000; font-size: 20px; word-wrap: break-word; }
+    /* A deleted row: the app as it was listed is struck through, the watcher's answer under it is not,
+       because it names what was kept. A line-through on li itself would cross out the answer too */
+    li.gone { color: #888; }
+    li.gone .id, li.gone .listing { text-decoration: line-through; }
+    li.gone .note { color: #000; }
+    /* draw() in app.js sets the list's class: own apps only, or all */
+    #list.own li.sys, #list.all li.empty { display: none; }
+    .id { font-weight: bold; word-wrap: break-word; }
+    .meta { font-size: 16px; word-wrap: break-word; }
+    .tag { font-size: 16px; border: 2px solid #000; padding: 1px 6px; margin-left: 6px; }
+    /* compact buttons, but not smaller than a finger: about 40 pixels high */
+    button { font-size: 17px; padding: 8px 12px; border: 2px solid #000; background: #fff; margin: 0 6px 0 0; }
+    .toolbar { margin: 8px 0; }
+    /* the bar stays at the top while the list scrolls under it; app.js moves the list below it */
+    #bar { position: fixed; top: 0; left: 0; right: 0; padding: 8px 16px 0 16px; background: #fff; border-bottom: 2px solid #000; }
+    .actions { margin-top: 8px; white-space: nowrap; }
+    /* while a row's command is in flight, its other buttons are disabled */
+    button[disabled] { color: #999; border-color: #999; }
+  </style>
+  <!-- The gesture handlers exist before the first tap can arrive. app.js replaces onswipe
+       with its own -->
+  <script>
+    if (window.kindle && kindle.gestures) {
+      kindle.gestures.ontap = function () {};
+      kindle.gestures.onswipe = function () {};
+    }
+  </script>
+</head>
+<body>
+  <div id="bar">
+    <h1>Cleaner</h1>
+    <p id="status">loading...</p>
+    <div class="toolbar">
+      <button id="home">Home</button>
+      <button id="system">Show system</button>
+      <button id="reload">Refresh</button>
+      <button id="up">Up</button>
+      <button id="down">Down</button>
+    </div>
+  </div>
+  <ul id="list"></ul>
+  <!-- Before the other scripts, so that it catches their errors too -->
+  <script>
+    window.onerror = function (msg, url, line) {
+      document.getElementById("status").textContent = "JS: " + msg + " (" + line + ")";
+    };
+  </script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

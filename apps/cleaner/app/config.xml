@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<widget id="io.github.dersergioni.cleaner" version="1.0" viewmodes="application"
+    xmlns="http://www.w3.org/ns/widgets"
+    xmlns:kindle="http://kindle.amazon.com/ns/widget-extensions">
+
+  <!--
+    Cleaner manifest. Every known setting is explained in the manifest of the
+    app template examples/app-template/app/config.xml. Only what makes Cleaner different
+    is commented here. The id matches APP_ID in common.ash and cleaner_uninstall.sh.
+  -->
+  <name xml:lang="en">Cleaner</name>
+  <content src="index.html" />
+  <kindle:settings>
+    <!-- no: Cleaner works without a network, it needs only files on the Kindle itself -->
+    <kindle:setting name="internetRequired" value="no" />
+    <kindle:setting name="saveContext" value="no" />
+  </kindle:settings>
+  <kindle:network>
+    <kindle:asset key="enableCaching" value="false" />
+  </kindle:network>
+  <kindle:chrome>
+    <kindle:asset key="configureSearchBar" value="system" />
+  </kindle:chrome>
+  <!-- Mesquite recognises taps and swipes itself, so no click is lost. param name="gestures"
+       below is required with this block: without it the first tap crashes Mesquite -->
+  <kindle:gestures>
+    <kindle:param name="tap" value="yes" properties="fire_on_tap:1 max_updown_delta:0" />
+    <kindle:param name="swipe" value="yes" />
+  </kindle:gestures>
+  <!-- appmgrd in the whitelist: the "Home" button -->
+  <kindle:messaging>
+    <kindle:app name="com.lab126.appmgrd" value="yes" />
+  </kindle:messaging>
+  <feature name="http://kindle.amazon.com/apis" required="false">
+    <param name="appmgr" value="yes" />
+    <!--
+      device provides kindle.device.log: through the system log the page passes
+      commands to the background process watcher.ash. Without it Cleaner deletes nothing
+    -->
+    <param name="device" value="yes" />
+    <param name="messaging" value="yes" />
+    <param name="gestures" value="yes" />
+  </feature>
+</widget>

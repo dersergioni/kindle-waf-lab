@@ -1,0 +1,45 @@
+name: checks
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The device runs BusyBox ash, so the scripts, .ash helpers included, are checked as POSIX sh
+      - name: Check shell scripts
+        run: find . \( -name '*.sh' -o -name '*.ash' \) -print0 | xargs -0 -r shellcheck --shell=sh
+      # The Kindle's engine runs ES5 only and rejects a whole file that holds a let or an arrow
+      # function, while a desktop browser runs it without complaint
+      - name: Check page JavaScript is ES5
+        run: find apps examples -path '*/app/*' -name '*.js' -print0 | xargs -0 -r npx --yes acorn@8 --ecma5 --silent
+
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The Kindle runs these scripts under BusyBox ash with BusyBox tools, and so do the tests
+      - name: Install BusyBox and sqlite3
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends busybox sqlite3
+      - name: Test Cleaner's list and delete rules
+        run: REQUIRE_BUSYBOX=1 apps/cleaner/tests/run.sh
+      - name: Test HW Info's command bridge
+        run: REQUIRE_BUSYBOX=1 apps/hwinfo/tests/run.sh
+      - name: Test the template server
+        run: python3 -m unittest discover -s examples/app-template/server -v
+
+  markdown:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Markdown formatting
+        run: npx --yes prettier@3 --check "**/*.md"
+      - name: Check Markdown links
+        run: python3 .github/scripts/check_links.py .

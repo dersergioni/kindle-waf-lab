@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!--
+  The app page. Mesquite opens it via <content src="index.html"> in config.xml.
+  The engine is WebKit at Safari 4 to 5 level: ES5 and simple CSS only
+  (docs/writing-apps.md, "What the web engine supports"). The e-ink screen redraws slowly and in
+  16 shades of grey, hence the style: black on white, large touch targets,
+  no animations or shadows. Under the two bars the page gets a window of 758x908, and
+  innerWidth reads 736 while the page scrolls, because the scroll bar takes 22 px.
+  Each block below tries one mechanism. Replace them with your own app.
+-->
+<html>
+<head>
+  <meta charset="utf-8">
+  <!-- No viewport meta tag: Mesquite ignores it -->
+  <title>App Template</title>
+  <style>
+    /* No flex or grid: the layout is plain block flow. position: fixed does work, apps/hwinfo keeps its bar with it */
+    body { margin: 16px; font-family: sans-serif; background: #fff; color: #000; }
+    h2 { font-size: 22px; margin: 28px 0 8px; border-bottom: 2px solid #000; }
+    p { font-size: 20px; margin: 8px 0; }
+    /* 2px borders: one-pixel lines are barely visible on e-ink. Large padding: a finger is less precise than a mouse */
+    input, button { font-size: 20px; padding: 10px 16px; border: 2px solid #000; background: #fff; }
+  </style>
+  <!-- The gesture handlers exist before the first tap can arrive. app.js replaces onswipe
+       with its own -->
+  <script>
+    if (window.kindle && kindle.gestures) {
+      kindle.gestures.ontap = function () {};
+      kindle.gestures.onswipe = function () {};
+    }
+  </script>
+</head>
+<body>
+  <h1>App Template</h1>
+  <!-- A status line instead of console.log: there are no DevTools on the Kindle -->
+  <p id="status">loading...</p>
+  <!-- The app's own exit button: a WAF has none, and the chrome bar with its "Home" button
+       disappears if config.xml sets configureSearchBar=none -->
+  <button id="home">Home</button>
+
+  <h2>Server: GET and POST</h2>
+  <p>Counter on the server: <b id="counter">?</b></p>
+  <button id="plus">+1</button>
+
+  <h2>Server: sending text</h2>
+  <!-- The on-screen keyboard opens when the field takes focus and closes after a tap outside it.
+       It covers the bottom 352 px of the screen and does not resize the page, so a field
+       down there ends up behind it -->
+  <input id="text" type="text">
+  <button id="send">Send</button>
+  <p id="echo"></p>
+
+  <h2>localStorage</h2>
+  <p>Opened on this device: <b id="opened">?</b></p>
+  <button id="reset">Reset</button>
+
+  <h2>Error handling</h2>
+  <!-- A deliberate error: if window.onerror fires, the status line shows it -->
+  <button id="throw">Throw a JS error</button>
+
+  <!-- Without DevTools this is how JS errors become visible. The handler comes first to catch errors
+       in the scripts below as well. The error button above makes it fire -->
+  <script>
+    window.onerror = function (msg, url, line) {
+      document.getElementById("status").textContent = "JS: " + msg + " (" + line + ")";
+    };
+  </script>
+  <!-- config.js before app.js: it sets the API address, which app.js reads right away -->
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

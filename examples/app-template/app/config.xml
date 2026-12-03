@@ -1,0 +1,148 @@
+<?xml version="1.0"?>
+<widget id="io.github.dersergioni.template" version="1.0" viewmodes="application"
+    xmlns="http://www.w3.org/ns/widgets"
+    xmlns:kindle="http://kindle.amazon.com/ns/widget-extensions">
+
+  <!--
+    WAF manifest, read every time the app starts. Only the settings the template uses,
+    each with what it does. The full list of keys is kept by KindleModding:
+    https://kindlemodding.org/wafs-and-mesquite/understanding-config-xml.html
+    A server on the home network needs no permission. A server on the Kindle itself probably
+    needs the permission local-port-access, which the Store manifest declares (guessed from
+    the name, not tested).
+    A comment must not contain two hyphens in a row, or the file will not parse.
+  -->
+
+  <!--
+    The widget attributes above.
+    id - the app identifier, a Java-package-style name.
+      Must match APP_ID in template.sh and template_uninstall.sh, which the lipc commands
+      use as app://<id>.
+    version - the app version. All stock WAFs have 1.0. How Mesquite uses it is unknown.
+    viewmodes - the window mode. No value other than application has been seen.
+    xmlns, xmlns:kindle - namespaces: the W3C Widgets standard and the Amazon extensions.
+      Written exactly like this, because every kindle:* element below depends on them.
+  -->
+
+  <!--
+    Name and description. xml:lang sets the language, and there can be a pair per
+    language. Where the Kindle shows them is unknown: the book in the library is labelled by the launcher's # Name: header.
+  -->
+  <name xml:lang="en">App Template</name>
+  <description xml:lang="en">A WAF template that tries each mechanism once, with a test server on your computer</description>
+
+  <!-- The start page, relative to the app folder. -->
+  <content src="index.html" />
+
+  <!-- Platform settings for this app. -->
+  <kindle:settings>
+    <!--
+      internetRequired: yes or no. With yes, every start of the app in airplane mode shows
+      a system dialog offering to turn airplane mode off. With no, the app opens without it.
+      Half of the template talks to the server, hence yes.
+      Cleaner and HW Info work offline, they have no.
+    -->
+    <kindle:setting name="internetRequired" value="yes" />
+    <!--
+      saveContext: yes or no. According to KindleModding, whether the platform saves the page state
+      when the app leaves the screen. Amazon's comment in the Store manifest:
+      the app saves its context itself, so the platform should not.
+      Stock WAFs use no. The template reads the counter from the server every time it opens.
+    -->
+    <kindle:setting name="saveContext" value="no" />
+  </kindle:settings>
+
+  <!-- Network. -->
+  <kindle:network>
+    <!--
+      enableCaching: true or false. Caching of HTTP responses. false: every request
+      to the API reaches the server, and the counter never comes stale from the cache.
+      According to KindleModding, it does not affect the cache of the WAF's own files.
+    -->
+    <kindle:asset key="enableCaching" value="false" />
+    <!--
+      overrideProxy: none or a proxy address like http://…. none: connect directly,
+      without the Amazon proxy: the test server is on the home network. A proxy address
+      was needed by Kindles with 3G, and the Store manifest has such an example.
+    -->
+    <kindle:asset key="overrideProxy" value="none" />
+  </kindle:network>
+
+  <!--
+    The Kindle top bars. The narrow status bar (title, clock, Wi-Fi, battery) is drawn by
+    the pillow service. configureSearchBar controls the chrome bar under it:
+    the app title and buttons, including "Home". Values:
+      system - both bars are fully visible;
+      none - no chrome bar, the page takes its place. Then the only way out is
+        the app's own button, which is why the template has a "Home" button;
+      no kindle:chrome block - the same as system.
+    With both bars the status bar is 41 px tall and the chrome bar 75 px, so the page gets the
+    remaining 908 of the 1024 rows (from the window list the firmware saves next to every
+    screenshot). Also:
+      nothing tried removes the status bar while a WAF is on screen. The default-chrome-style
+        registry property, which hides the bars in the reader, has no effect, and
+        lipc-set-prop com.lab126.pillow disableEnablePillow disable, which is how KOReader
+        hides the bar, switches pillow off but leaves the bar (enable turns pillow back on);
+      configureChrome sent to com.lab126.chromebar with kindle.messaging.sendMessage, as
+        the Mesquito project does, leaves the title unchanged;
+      the back arrow on the chrome bar does not return to an app that was left.
+  -->
+  <kindle:chrome>
+    <kindle:asset key="configureSearchBar" value="system" />
+  </kindle:chrome>
+
+  <!--
+    kindle:gestures - gestures that Mesquite recognises itself.
+    With the tap entry Mesquite turns every tap into a mousedown and a mouseup at one point
+    and a click, which then always arrives. Without the block the engine drops some clicks.
+    A swipe goes to kindle.gestures.onswipe(direction, x, y) and sends no mouse events.
+    The tap entry is the Store's own. The block needs param name="gestures" below: without
+    it the first tap crashes Mesquite. docs/writing-apps.md, "Gestures", has the details.
+  -->
+  <kindle:gestures>
+    <kindle:param name="tap" value="yes" properties="fire_on_tap:1 max_updown_delta:0" />
+    <kindle:param name="swipe" value="yes" />
+  </kindle:gestures>
+
+  <!--
+    Whitelist of LIPC services for kindle.messaging: a message to a service not on the list
+    is not sent. The template sends com.lab126.appmgrd the start command with
+    app://com.lab126.booklet.home, that is the "Home" button.
+    Store lists com.lab126.pillow, com.lab126.chromebar and com.lab126.readnow.
+  -->
+  <kindle:messaging>
+    <kindle:app name="com.lab126.appmgrd" value="yes" />
+  </kindle:messaging>
+
+  <!--
+    The window.kindle object API. Each param value="yes" adds its own object:
+    without the param the object is absent, and any access to it fails.
+    required="false": if some API is not provided on this firmware, the app
+    still opens. Store has required="true".
+  -->
+  <feature name="http://kindle.amazon.com/apis" required="false">
+    <!--
+      kindle.appmgr - the app lifecycle, for example the ongo handler when the app is shown
+      (the KindleModding Mesquito project uses it). KindleModding has no page on it, and
+      docs/kindle-bridge.md, "The app lifecycle", lists its events. The template does not
+      use it and keeps the param, as all stock WAFs do.
+    -->
+    <param name="appmgr" value="yes" />
+    <!--
+      kindle.net - network state. getWirelessState() returns on or off:
+      The template uses it to explain an HTTP 0 error. It also has ensureWifiConnection,
+      getActiveInterface and others.
+    -->
+    <param name="net" value="yes" />
+    <!-- kindle.messaging - messages to LIPC services, needed by the "Home" button together with the whitelist above. -->
+    <param name="messaging" value="yes" />
+    <!-- kindle.gestures - the handlers for the kindle:gestures block above, required with it. -->
+    <param name="gestures" value="yes" />
+    <!--
+      kindle.device is off here. Cleaner and HW Info turn it on with
+      param name="device" for kindle.device.log, which carries their commands
+      to the shell. The other objects are listed by KindleModding:
+      https://kindlemodding.org/wafs-and-mesquite/the-kindle-object/
+    -->
+  </feature>
+</widget>

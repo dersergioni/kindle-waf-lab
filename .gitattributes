@@ -1,0 +1,2 @@
+# Scripts run on the Kindle through BusyBox ash, where a CRLF line ending breaks them
+* text=auto eol=lf

@@ -1,0 +1,21 @@
+# macOS
+.DS_Store
+._*
+
+# Python
+__pycache__/
+*.pyc
+
+# Launcher logs, written by the Kindle
+*.log
+
+# Artefacts from the device that the documentation teaches you to produce.
+# They carry the serial number and a copy of the app registry
+*.bak
+*.tgz
+*.core
+kmc_log*
+mesquite_*crash*
+
+# Obsidian, when the repository is opened as a vault
+.obsidian/

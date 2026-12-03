@@ -1,0 +1,4 @@
+# The Cleaner helpers load common.ash from their own folder with ".": let shellcheck follow it
+# from there, whether it checks one file or the whole tree
+source-path=SCRIPTDIR
+external-sources=true

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!--
+  The HW Info page. data.js is the report collect.ash writes, app.js draws it.
+  The template's index.html in examples/app-template/app explains the parts they share.
+-->
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>HW Info</title>
+  <style>
+    body { margin: 16px; font-family: sans-serif; background: #fff; color: #000; }
+    h1 { font-size: 24px; margin: 0 0 4px 0; }
+    p { font-size: 18px; margin: 6px 0; }
+    /* compact buttons, but not smaller than a finger: about 40 pixels high */
+    button { font-size: 17px; padding: 8px 12px; border: 2px solid #000; background: #fff; margin: 0 6px 6px 0; }
+    button[disabled] { color: #999; border-color: #999; }
+    /* the open tab is inverted: e-ink shows plain black and white best */
+    button.on { background: #000; color: #fff; }
+    .toolbar { margin: 8px 0; }
+    /* the bar stays at the top while the page scrolls under it; app.js moves the content below it */
+    #bar { position: fixed; top: 0; left: 0; right: 0; padding: 8px 16px 0 16px; background: #fff; border-bottom: 2px solid #000; }
+    /* fixed layout lets long values wrap inside the cell instead of widening the table */
+    table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+    td { font-size: 18px; padding: 8px 6px; border-bottom: 2px solid #000; vertical-align: top; word-wrap: break-word; }
+    td.key { font-weight: bold; width: 28%; }
+    h2 { font-size: 17px; margin: 16px 0 4px 0; word-wrap: break-word; }
+    pre { font-size: 15px; margin: 0; white-space: pre-wrap; word-wrap: break-word; }
+  </style>
+  <!-- The gesture handlers exist before the first tap can arrive. app.js replaces onswipe
+       with its own -->
+  <script>
+    if (window.kindle && kindle.gestures) {
+      kindle.gestures.ontap = function () {};
+      kindle.gestures.onswipe = function () {};
+    }
+  </script>
+</head>
+<body>
+  <div id="bar">
+    <h1>HW Info</h1>
+    <p id="status">loading...</p>
+    <div class="toolbar">
+      <button id="home">Home</button>
+      <button id="save">Save to file</button>
+      <button id="up">Up</button>
+      <button id="down">Down</button>
+    </div>
+    <div class="toolbar" id="tabs"></div>
+  </div>
+  <div id="view"></div>
+  <!-- Before the other scripts, so that it catches their errors too -->
+  <script>
+    window.onerror = function (msg, url, line) {
+      document.getElementById("status").textContent = "JS: " + msg + " (" + line + ")";
+    };
+  </script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
